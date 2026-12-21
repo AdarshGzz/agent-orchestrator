@@ -5,6 +5,9 @@ class Settings(BaseSettings):
     APP_NAME: str = "Agent Orchestrator"
     APP_VERSION: str = "0.1.0"
     DEBUG: bool = True
+    OPENAI_API_KEY: str = ""
+    OPENAI_MODEL: str = ""
+    OPENAI_BASE_URL: str = ""
 
     model_config = SettingsConfigDict(
         env_file=".env",

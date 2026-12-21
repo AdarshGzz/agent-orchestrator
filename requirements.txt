@@ -1,21 +1,12 @@
-# config
-pydantic-settings
-# llm + orchestration
-langgraph
-langgraph-checkpoint-postgres
-langchain-core
-langchain-openai
-langchain-anthropic
-# storage
-psycopg[binary]
-psycopg-pool
-redis
-chromadb-client
-# async + api + ui
-celery
+# Backend
 fastapi
-uvicorn
-httpx
-streamlit
-# testing
+uvicorn[standard]
+pydantic-settings
+
+# Agent Orchestration
+langgraph
+langchain-openai
+
+# Testing
 pytest
+httpx
