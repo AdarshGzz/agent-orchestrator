@@ -1,6 +1,7 @@
 from app.graph.nodes.research import research_node
 from app.graph.nodes.analysis import analysis_node
-
+from app.graph.nodes.report import report_node
+from app.graph.state import AgentState
 
 state = {
     "run_id": "test-run-001",
@@ -24,7 +25,6 @@ state = {
 print("\n=== RESEARCH AGENT ===")
 
 research_result = research_node(state)
-
 state.update(research_result)
 
 print("Research completed.")
@@ -34,13 +34,27 @@ print("Available outputs:", list(state["agent_outputs"].keys()))
 print("\n=== ANALYSIS AGENT ===")
 
 analysis_result = analysis_node(state)
-
 state.update(analysis_result)
 
 print("Analysis completed.")
 print("Available outputs:", list(state["agent_outputs"].keys()))
 
 
-print("\n=== ANALYSIS RESULT ===")
+print("\n=== REPORT AGENT ===")
 
-print(state["agent_outputs"]["analysis_agent"])
+report_result = report_node(state)
+state.update(report_result)
+
+print("Report completed.")
+print("Available outputs:", list(state["agent_outputs"].keys()))
+
+
+print("\n=== FINAL RESPONSE ===")
+
+print(state["final_response"])
+
+
+print("\n=== STATE VERIFICATION ===")
+
+print("Final response exists:", bool(state["final_response"]))
+print("Total agent outputs:", len(state["agent_outputs"]))
