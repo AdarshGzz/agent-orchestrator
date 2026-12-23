@@ -14,12 +14,24 @@ OPERATORS = {
     ast.UAdd: operator.pos,
 }
 
+MAX_EXPRESSION_LENGTH = 100
+MAX_ABSOLUTE_VALUE = 1_000_000_000
+MAX_EXPONENT = 10
+
+
+def _validate_number(value):
+    if type(value) not in (int, float):
+        raise ValueError("Only numbers are allowed")
+
+    if abs(value) > MAX_ABSOLUTE_VALUE:
+        raise ValueError("Number exceeds allowed limit")
+
+    return value
+
 
 def _evaluate(node):
     if isinstance(node, ast.Constant):
-        if type(node.value) not in (int, float):
-            raise ValueError("Only numbers are allowed")
-        return node.value
+        return _validate_number(node.value)
 
     if isinstance(node, ast.BinOp):
         operation = OPERATORS.get(type(node.op))
@@ -30,7 +42,13 @@ def _evaluate(node):
         left = _evaluate(node.left)
         right = _evaluate(node.right)
 
-        return operation(left, right)
+        if isinstance(node.op, ast.Pow):
+            if abs(right) > MAX_EXPONENT:
+                raise ValueError("Exponent exceeds allowed limit")
+
+        result = operation(left, right)
+
+        return _validate_number(result)
 
     if isinstance(node, ast.UnaryOp):
         operation = OPERATORS.get(type(node.op))
@@ -38,18 +56,23 @@ def _evaluate(node):
         if operation is None:
             raise ValueError("Unsupported unary operation")
 
-        return operation(_evaluate(node.operand))
+        result = operation(_evaluate(node.operand))
+
+        return _validate_number(result)
 
     raise ValueError("Invalid mathematical expression")
 
 
 def calculator(expression: str) -> float:
     """
-    Safely evaluate basic mathematical expressions.
+    Evaluate restricted mathematical expressions.
     """
 
     if not expression.strip():
         raise ValueError("Expression cannot be empty")
+
+    if len(expression) > MAX_EXPRESSION_LENGTH:
+        raise ValueError("Expression exceeds allowed length")
 
     try:
         tree = ast.parse(expression, mode="eval")
@@ -60,3 +83,6 @@ def calculator(expression: str) -> float:
 
     except SyntaxError:
         raise ValueError("Invalid mathematical expression")
+
+    except OverflowError:
+        raise ValueError("Calculation exceeds allowed limits")

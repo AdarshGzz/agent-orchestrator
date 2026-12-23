@@ -2,7 +2,7 @@ from tavily import TavilyClient
 
 from app.core.config import settings
 from app.core.logging import get_logger
-
+from urllib.parse import urlparse
 
 logger = get_logger(__name__)
 
@@ -12,14 +12,20 @@ def web_search(query: str, max_results: int = 5) -> list[dict]:
     Search the web using Tavily.
 
     Returns structured results containing
-    title, URL, and content.
-    """
-
-    if not query.strip():
+    title, URL, and content.   """
+    
+    if not isinstance(query, str) or not query.strip():
         raise ValueError("Search query cannot be empty")
+
+    if len(query) > 500:
+        raise ValueError("Search query exceeds 500 characters")
+
+    if type(max_results) is not int:
+        raise ValueError("max_results must be an integer")
 
     if not settings.TAVILY_API_KEY:
         raise ValueError("Tavily API key is not configured")
+
 
     max_results = max(1, min(max_results, 10))
 
@@ -59,7 +65,15 @@ def fetch_webpage(url: str) -> dict:
     if not url.strip():
         raise ValueError("Webpage URL cannot be empty")
 
-    if not url.startswith(("http://", "https://")):
+    if len(url) > 2048:
+        raise ValueError("Webpage URL exceeds allowed length")
+
+    parsed_url = urlparse(url)
+
+    if parsed_url.scheme not in ("http", "https"):
+        raise ValueError("Unsupported URL scheme")
+
+    if not parsed_url.netloc:
         raise ValueError("Invalid webpage URL")
 
     if not settings.TAVILY_API_KEY:
