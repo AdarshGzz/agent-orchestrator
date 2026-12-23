@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: str = ""
     OPENAI_MODEL: str = ""
     OPENAI_BASE_URL: str = ""
+    TAVILY_API_KEY: str = ""
 
     model_config = SettingsConfigDict(
         env_file=".env",

@@ -10,3 +10,5 @@ langchain-openai
 # Testing
 pytest
 httpx
+
+tavily-python
