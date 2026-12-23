@@ -47,3 +47,44 @@ def web_search(query: str, max_results: int = 5) -> list[dict]:
     logger.info("Web search completed: %s results", len(results))
 
     return results
+
+
+def fetch_webpage(url: str) -> dict:
+    """
+    Retrieve webpage content using Tavily.
+
+    Returns the source URL and extracted content.
+    """
+
+    if not url.strip():
+        raise ValueError("Webpage URL cannot be empty")
+
+    if not url.startswith(("http://", "https://")):
+        raise ValueError("Invalid webpage URL")
+
+    if not settings.TAVILY_API_KEY:
+        raise ValueError("Tavily API key is not configured")
+
+    logger.info("Webpage retrieval started")
+
+    client = TavilyClient(api_key=settings.TAVILY_API_KEY)
+
+    response = client.extract(
+        urls=[url],
+    )
+
+    results = response.get("results", [])
+
+    if not results:
+        raise ValueError("No webpage content retrieved")
+
+    result = results[0]
+
+    content = result.get("raw_content", "")
+
+    logger.info("Webpage retrieval completed")
+
+    return {
+        "url": result.get("url", url),
+        "content": content[:10000],
+    }
