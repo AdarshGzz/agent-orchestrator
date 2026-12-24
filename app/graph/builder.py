@@ -10,7 +10,8 @@ from app.graph.nodes.execution import execution_node
 from app.graph.nodes.report import report_node
 
 
-def build_graph():
+def build_graph(checkpointer=None):
+
     """
     Build and compile the multi-agent orchestration graph.
     """
@@ -46,4 +47,4 @@ def build_graph():
     workflow.add_edge("execution_agent", "supervisor")
     workflow.add_edge("report_agent", END)
 
-    return workflow.compile()
+    return workflow.compile(checkpointer=checkpointer)

@@ -16,3 +16,4 @@ tavily-python
 SQLAlchemy
 psycopg[binary]
 alembic
+langgraph-checkpoint-postgres
