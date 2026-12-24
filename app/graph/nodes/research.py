@@ -1,4 +1,4 @@
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
 
 from app.core.logging import get_logger
 from app.graph.state import AgentState
@@ -18,11 +18,25 @@ def research_node(state: AgentState) -> dict:
     logger.info("Research Agent started")
 
     user_request = state["user_request"]
+    conversation_history = state.get("messages", [])
 
     messages = [
         SystemMessage(content=RESEARCH_SYSTEM_PROMPT),
-        HumanMessage(content=user_request),
     ]
+
+    # Include previous conversation context.
+    for message in conversation_history:
+        role = message.get("role")
+        content = message.get("content", "")
+
+        if role == "user":
+            messages.append(HumanMessage(content=content))
+
+        elif role == "assistant":
+            messages.append(AIMessage(content=content))
+
+    # Add the current user request.
+    messages.append(HumanMessage(content=user_request))
 
     llm = get_llm()
 

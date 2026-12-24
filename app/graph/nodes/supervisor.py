@@ -34,6 +34,7 @@ def supervisor_node(state: AgentState) -> dict:
     # Prepare context for the supervisor.
     context = {
         "user_request": state["user_request"],
+        "conversation_history": state.get("messages", []),
         "task_plan": state.get("task_plan", []),
         "agent_outputs": state.get("agent_outputs", {}),
         "current_agent": state.get("current_agent"),
