@@ -12,3 +12,6 @@ pytest
 httpx
 
 tavily-python
+# Database
+SQLAlchemy
+psycopg[binary]

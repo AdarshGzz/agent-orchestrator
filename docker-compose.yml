@@ -1,42 +1,21 @@
 services:
   postgres:
-    image: postgres:16
-    container_name: ao-postgres
+    image: postgres:17
+    container_name: agent-orchestrator-postgres
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: agent_user
+      POSTGRES_PASSWORD: agent_password
+      POSTGRES_DB: agent_orchestrator
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U agent_user -d agent_orchestrator"]
       interval: 5s
-      timeout: 3s
-      retries: 10
-
-  redis:
-    image: redis:7
-    container_name: ao-redis
-    ports:
-      - "6379:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-
-  chroma:
-    image: chromadb/chroma:latest
-    container_name: ao-chroma
-    environment:
-      ANONYMIZED_TELEMETRY: "FALSE"
-    ports:
-      - "8001:8000"   # host 8001 → FastAPI keeps 8000
-    volumes:
-      - chromadata:/data
+      timeout: 5s
+      retries: 5
 
 volumes:
-  pgdata:
-  chromadata:
+  postgres_data:
