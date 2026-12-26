@@ -8,6 +8,7 @@ from app.graph.nodes.research import research_node
 from app.graph.nodes.analysis import analysis_node
 from app.graph.nodes.execution import execution_node
 from app.graph.nodes.report import report_node
+from app.graph.nodes.context import load_context_node
 
 
 def build_graph(checkpointer=None):
@@ -19,6 +20,7 @@ def build_graph(checkpointer=None):
     workflow = StateGraph(AgentState)
 
     # Register nodes
+    workflow.add_node("load_context", load_context_node)
     workflow.add_node("supervisor", supervisor_node)
     workflow.add_node("research_agent", research_node)
     workflow.add_node("analysis_agent", analysis_node)
@@ -26,7 +28,8 @@ def build_graph(checkpointer=None):
     workflow.add_node("report_agent", report_node)
 
     # Entry point
-    workflow.add_edge(START, "supervisor")
+    workflow.add_edge(START, "load_context")
+    workflow.add_edge("load_context", "supervisor")
 
     # Supervisor-controlled routing
     workflow.add_conditional_edges(
