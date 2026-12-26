@@ -1,4 +1,17 @@
 services:
+
+  chromadb:
+    image: chromadb/chroma:1.4.1
+    container_name: agent-orchestrator-chromadb
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - chroma_data:/data
+    environment:
+      IS_PERSISTENT: "TRUE"
+      PERSIST_DIRECTORY: /data
+
   postgres:
     image: postgres:17
     container_name: agent-orchestrator-postgres
@@ -19,3 +32,4 @@ services:
 
 volumes:
   postgres_data:
+  chroma_data:

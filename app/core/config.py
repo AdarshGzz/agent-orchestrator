@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     OPENAI_BASE_URL: str = ""
     TAVILY_API_KEY: str = ""
     DATABASE_URL: str = ""
+    CHROMA_HOST: str = ""
+    CHROMA_PORT: int = ''
 
     model_config = SettingsConfigDict(
         env_file=".env",
