@@ -31,6 +31,7 @@ def analysis_node(state: AgentState) -> dict:
     context = {
         "user_request": user_request,
         "conversation_history": state.get("messages", []),
+        "memory_context": state.get("memory_context", []),
         "research_findings": research_findings,
     }
 
