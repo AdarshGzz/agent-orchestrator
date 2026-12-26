@@ -25,6 +25,7 @@ def report_node(state: AgentState) -> dict:
 
     context = {
         "user_request": user_request,
+        "conversation_history": state.get("messages", []),
         "specialist_outputs": agent_outputs,
     }
 
@@ -41,8 +42,24 @@ def report_node(state: AgentState) -> dict:
 
     logger.info("Report Agent completed")
 
+
+    conversation_history = state.get("messages", [])
+
+    updated_history = [
+        *conversation_history,
+        {
+            "role": "user",
+            "content": user_request,
+        },
+        {
+            "role": "assistant",
+            "content": final_response,
+        },
+    ]
+
     return {
         "final_response": final_response,
+        "messages": updated_history,
         "agent_outputs": {
             **agent_outputs,
             "report_agent": final_response,
